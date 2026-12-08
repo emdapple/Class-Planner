@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ely Folk School Weekly Class Planner</title>
+<style>
+:root{--bg:#F2F6F5;--card:#fff;--ink:#142329;--mut:#586A6F;--line:#D1DCDB;--lake:#1D5B66;--on:#E3F0F1;--hatch:#E6ECEB}
+@media (prefers-color-scheme:dark){:root{--bg:#0F191C;--card:#172428;--ink:#E5EEEE;--mut:#93A7AB;--line:#2A3C41;--lake:#6BBAC6;--on:#1F3A40;--hatch:#1B2A2E}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;margin:0}
+h1{font-size:28px}h2{font-size:19px;margin-bottom:8px}
+header{padding:20px 24px 4px}header p{margin:4px 0 0;color:var(--mut);max-width:70ch}
+main{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:20px;padding:16px 24px 40px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input:not([type]),input[type=number],select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+button{cursor:pointer}
+.btn{padding:7px 12px;border:1px solid var(--lake);border-radius:6px;background:transparent;color:var(--lake);font-weight:600}
+.btn.pri{background:var(--lake);color:#fff}
+@media (prefers-color-scheme:dark){.btn.pri{color:#0F191C}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cls{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+.r1{display:flex;gap:6px}.r2,.r4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.r3{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;align-items:center}.sp{width:10px}
+.r4 label{display:flex;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:transparent;border-radius:5px;padding:2px 7px;font-size:13px;color:var(--mut)}
+.chip.on{background:var(--on);border-color:var(--lake);color:var(--ink);font-weight:600}
+.x{border:0;background:transparent;font-size:22px;line-height:1;color:var(--mut);padding:0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.grid2 label{font-size:13px;color:var(--mut);display:block}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border:1px solid var(--line);vertical-align:top;padding:4px}
+th{font-weight:600;font-size:13px;background:var(--bg)}
+.cb{width:100%;border:0;background:var(--on);padding:6px 0;border-radius:4px;font-size:12px}
+.cb.off{background:repeating-linear-gradient(45deg,var(--hatch),var(--hatch) 4px,transparent 4px,transparent 8px);color:var(--mut)}
+#week td{height:96px;min-width:92px;font-size:12.5px}
+#week td.cl{background:repeating-linear-gradient(45deg,var(--hatch),var(--hatch) 5px,transparent 5px,transparent 10px)}
+#week th.t{width:62px;text-align:left}#week th small{display:block;font-weight:400;color:var(--mut)}
+.ev{border-left:4px solid;border-radius:4px;background:var(--bg);padding:3px 5px;margin-bottom:4px}
+.ev small{display:block;color:var(--mut)}
+.wrap{overflow-x:auto}
+.meter{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.mb{height:8px;background:var(--hatch);border-radius:4px;overflow:hidden}.mb i{display:block;height:100%;background:var(--lake)}
+.sum{font-size:17px;margin:0 0 10px}
+.warn li{margin:2px 0}
+@media print{header p,.in,.bar,#tools{display:none}main{display:block;padding:0}section{border:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>Ely Folk School weekly class planner</h1>
+<p>Add the classes you want to offer this week, set your limits, and get a suggested schedule that fits as many as possible without clashing in space or sound.</p>
+</header>
+<main>
+<div class="in">
+<section>
+<h2>Classes</h2>
+<div id="classes"></div>
+<div class="bar">
+<button class="btn" id="add">Add class</button>
+<button class="btn" id="ex">Load example week</button>
+<button class="btn" id="clr">Clear all</button>
+</div>
+<p class="note">Each class takes one time block. Use the day and time chips to limit when it can run. “Must run” classes get placed first.</p>
+</section>
+<section>
+<h2>Rules and limits</h2>
+<div class="grid2" id="caps"></div>
+<label class="chk"><input type="checkbox" id="acoustic"> Keep kitchen classes away from quiet classroom events</label>
+<label class="chk"><input type="checkbox" id="favor"> Favor times that have been popular in past years</label>
+<div class="grid2" style="margin-top:8px"><label>Most classes per day (0 = no limit)<input type="number" id="maxDay" min="0" max="20"></label></div>
+<p class="note">Spaces are separate rooms. Each holds this many classes at once. Hands-on workshops can share a block with a kitchen class; quiet events cannot.</p>
+<h2 style="margin-top:16px">Closed times</h2>
+<div id="closed"></div>
+<p class="note">Click a block to close it (rentals, holidays, maintenance). Click a day name to close or open the whole day.</p>
+</section>
+<button class="btn pri" id="go" style="width:100%;padding:11px;font-size:16px">Suggest schedule</button>
+</div>
+<div>
+<section>
+<h2>Suggested week</h2>
+<div id="out"><p class="note">Press “Suggest schedule” to see the result.</p></div>
+</section>
+</div>
+</main>
+<script>
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],PARTS=['AM','PM','Eve'],PT=['9:00–12:30','1:00–4:30','5:00–9:00'];
+const SPACES=['Classroom','Kitchen','Forge','Ceramics','Yard'];
+const TYPES={K:{n:'Kitchen (nourishment)',sp:'Kitchen',c:'#B03A5F'},Q:{n:'Quiet classroom (talk, film, reading)',sp:'Classroom',c:'#4668B8'},W:{n:'Hands-on workshop (classroom)',sp:'Classroom',c:'#23805F'},F:{n:'Forge / garage metalwork',sp:'Forge',c:'#B07400'},C:{n:'Ceramics studio',sp:'Ceramics',c:'#8559B8'},Y:{n:'Outdoor / yard',sp:'Yard',c:'#648F2A'}};
+/* Popularity of each block (Mon AM … Sun Eve), scaled 10–100 from 276 non-community classes in the school's Neon CRM export. */
+const POP=[15,15,19,15,16,30,13,19,47,13,25,66,36,27,30,100,85,22,18,12,10];
+const KEY='ely-planner-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const mk=(title,type,o={})=>Object.assign({title,type,pri:3,req:false,inst:'',days:Array(7).fill(true),parts:Array(3).fill(true)},o);
+const only=(d,p)=>({days:DAYS.map((_,i)=>i==d),parts:PARTS.map((_,i)=>i==p),req:true});
+function example(){return{classes:[
+ mk('Makers Morning','W',only(3,0)),mk('Ely Area Writer’s Group','Q',only(3,2)),mk('Community Sing','W',only(1,2)),mk('Spring Bonfire','Y',only(2,2)),
+ mk('Introduction to Sewing','W'),mk('Scrap Metal Jewelry: Wrap Rings','W'),mk('Scrap Metal Jewelry: Earrings','W'),
+ mk('Sourdough Scones and Loaf','K'),mk('Thai Stew and Banana Fritters','K'),mk('Film Festival Discussion','Q'),
+ mk('Taste of Blacksmithing','F'),mk('Wheel Throwing','C')],
+ closed:Array(21).fill(false),cap:{Classroom:1,Kitchen:1,Forge:1,Ceramics:1,Yard:1},acoustic:true,favor:true,maxDay:0}}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.classes)S=example();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function rowHTML(c,i){
+ return `<div class="cls" data-i="${i}"><div class="r1"><input data-f="title" value="${esc(c.title)}" placeholder="Class name" aria-label="Class name"><button class="x" data-del title="Remove class" aria-label="Remove class">×</button></div>
+<div class="r2"><select data-f="type" aria-label="Class type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}"${c.type==k?' selected':''}>${t.n}</option>`).join('')}</select>
+<select data-f="pri" aria-label="Priority">${[1,2,3,4,5].map(p=>`<option value="${p}"${c.pri==p?' selected':''}>Priority ${p}</option>`).join('')}</select></div>
+<div class="r3">${c.days.map((o,j)=>`<button type="button" class="chip${o?' on':''}" data-t="d" data-j="${j}" title="${DAYS[j]}">${DAYS[j].slice(0,2)}</button>`).join('')}<span class="sp"></span>${c.parts.map((o,j)=>`<button type="button" class="chip${o?' on':''}" data-t="p" data-j="${j}" title="${PT[j]}">${PARTS[j]}</button>`).join('')}</div>
+<div class="r4"><label><input type="checkbox" data-f="req"${c.req?' checked':''}> Must run</label><input data-f="inst" value="${esc(c.inst)}" placeholder="Instructor (optional)" aria-label="Instructor"></div></div>`}
+function renderClasses(){$('classes').innerHTML=S.classes.length?S.classes.map(rowHTML).join(''):'<p class="note">No classes yet. Add one or load the example week.</p>'}
+function renderSettings(){
+ $('caps').innerHTML=SPACES.map(s=>`<label>${s} at once<input type="number" min="1" max="5" data-cap="${s}" value="${S.cap[s]}"></label>`).join('');
+ $('acoustic').checked=S.acoustic;$('favor').checked=S.favor;$('maxDay').value=S.maxDay;renderClosed()}
+function renderClosed(){
+ let h='<table><tr><th></th>'+DAYS.map((d,i)=>`<th><button class="cb" data-day="${i}">${d}</button></th>`).join('')+'</tr>';
+ for(let p=0;p<3;p++){h+=`<tr><th class="t">${PARTS[p]}</th>`;for(let d=0;d<7;d++){const b=d*3+p;h+=`<td><button class="cb${S.closed[b]?' off':''}" data-b="${b}" aria-pressed="${S.closed[b]}">${S.closed[b]?'Closed':'Open'}</button></td>`}h+='</tr>'}
+ $('closed').innerHTML=h+'</table>'}
+
+document.addEventListener('input',e=>{const t=e.target,row=t.closest('.cls');
+ if(row&&t.dataset.f){const c=S.classes[+row.dataset.i];c[t.dataset.f]=t.type=='checkbox'?t.checked:t.dataset.f=='pri'?+t.value:t.value;save()}
+ if(t.dataset.cap){S.cap[t.dataset.cap]=Math.max(1,+t.value||1);save()}
+ if(t.id=='maxDay'){S.maxDay=Math.max(0,+t.value||0);save()}
+ if(t.id=='acoustic'){S.acoustic=t.checked;save()}if(t.id=='favor'){S.favor=t.checked;save()}});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ const row=t.closest('.cls');
+ if(row&&t.hasAttribute('data-del')){S.classes.splice(+row.dataset.i,1);save();renderClasses()}
+ else if(row&&t.dataset.t){const c=S.classes[+row.dataset.i],a=t.dataset.t=='d'?c.days:c.parts;a[+t.dataset.j]=!a[+t.dataset.j];save();renderClasses()}
+ else if(t.dataset.b!==undefined){S.closed[+t.dataset.b]=!S.closed[+t.dataset.b];save();renderClosed()}
+ else if(t.dataset.day!==undefined){const d=+t.dataset.day,all=[0,1,2].every(p=>S.closed[d*3+p]);[0,1,2].forEach(p=>S.closed[d*3+p]=!all);save();renderClosed()}});
+$('add').onclick=()=>{S.classes.push(mk('','W'));save();renderClasses();const r=document.querySelectorAll('.cls input[data-f=title]');r[r.length-1].focus()};
+$('ex').onclick=()=>{S=example();save();renderClasses();renderSettings();run()};
+$('clr').onclick=()=>{if(confirm('Remove all classes?')){S.classes=[];save();renderClasses();$('out').innerHTML='<p class="note">Add classes, then press “Suggest schedule”.</p>'}};
+$('go').onclick=run;
+
+/* Scheduling model: maximize total value of classes placed (must-run first, then priority, then popular times),
+   subject to space capacity, the kitchen/quiet rule, one class per instructor per block, and a daily limit.
+   Solved by branch and bound with a 1.5 second time limit. */
+function solve(){
+ const n0=S.classes.filter(c=>c.title.trim());
+ const items=n0.map(c=>{const feas=[];for(let b=0;b<21;b++)if(!S.closed[b]&&c.days[b/3|0]&&c.parts[b%3])feas.push(b);
+  return{c,feas,sp:TYPES[c.type].sp,base:(c.req?1e6:0)+c.pri*1000}});
+ items.sort((a,b)=>(b.c.req-a.c.req)||(a.feas.length-b.feas.length)||(b.c.pri-a.c.pri));
+ const n=items.length,pop=b=>S.favor?POP[b]:0,suf=Array(n+1).fill(0);
+ for(let i=n-1;i>=0;i--){const it=items[i];suf[i]=suf[i+1]+(it.feas.length?it.base+Math.max(...it.feas.map(pop)):0)}
+ const use=Array.from({length:21},()=>({})),ins=Array.from({length:21},()=>new Set()),dayN=Array(7).fill(0);
+ let best=-1,bestA=Array(n).fill(-1),cur=Array(n).fill(-1),nodes=0,stop=false;const t0=performance.now();
+ const key=it=>it.c.inst.trim().toLowerCase();
+ const ok=(it,b)=>{const u=use[b];if((u[it.sp]||0)>=S.cap[it.sp])return false;
+  if(S.acoustic&&((it.c.type=='K'&&u.q)||(it.c.type=='Q'&&u.k)))return false;
+  const k=key(it);if(k&&ins[b].has(k))return false;if(S.maxDay>0&&dayN[b/3|0]>=S.maxDay)return false;return true};
+ const put=(it,b,s)=>{const u=use[b],k=key(it);u[it.sp]=(u[it.sp]||0)+s;
+  if(it.c.type=='K')u.k=(u.k||0)+s;if(it.c.type=='Q')u.q=(u.q||0)+s;dayN[b/3|0]+=s;if(k)s>0?ins[b].add(k):ins[b].delete(k)};
+ (function dfs(i,v){if(stop)return;if(++nodes%4000==0&&performance.now()-t0>1500){stop=true;return}
+  if(v+suf[i]<=best)return;
+  if(i==n){best=v;bestA=cur.slice();return}
+  const it=items[i],ord=it.feas.slice().sort(S.favor?(a,b)=>POP[b]-POP[a]:(a,b)=>dayN[a/3|0]-dayN[b/3|0]||a-b);
+  for(const b of ord){if(!ok(it,b))continue;put(it,b,1);cur[i]=b;dfs(i+1,v+it.base+pop(b));put(it,b,-1);cur[i]=-1;if(stop)return}
+  dfs(i+1,v)})(0,0);
+ return{items,assign:bestA,exact:!stop}}
+
+function run(){
+ const r=solve(),out=$('out');
+ if(!r.items.length){out.innerHTML='<p class="note">Add at least one class with a name.</p>';return}
+ const at=Array.from({length:21},()=>[]),left=[];
+ r.items.forEach((it,i)=>{const b=r.assign[i];b>=0?at[b].push(it):left.push(it)});
+ const placed=r.items.length-left.length;
+ let h=`<p class="sum"><strong>${placed} of ${r.items.length}</strong> classes scheduled${r.exact?'':' (best found in the time limit)'}.</p>`;
+ h+='<div class="wrap"><table id="week"><tr><th></th>'+DAYS.map(d=>`<th>${d}</th>`).join('')+'</tr>';
+ for(let p=0;p<3;p++){h+=`<tr><th class="t">${PARTS[p]}<small>${PT[p]}</small></th>`;
+  for(let d=0;d<7;d++){const b=d*3+p;h+=`<td${S.closed[b]?' class="cl" title="Closed"':''}>`+at[b].map(it=>`<div class="ev" style="border-color:${TYPES[it.c.type].c}">${esc(it.c.title)}<small>${it.sp}${it.c.inst.trim()?' · '+esc(it.c.inst.trim()):''}</small></div>`).join('')+'</td>'}
+  h+='</tr>'}
+ h+='</table></div><div style="margin-top:14px"><strong>Space used</strong>';
+ const open=S.closed.filter(x=>!x).length;
+ SPACES.forEach(s=>{const used=r.items.filter((it,i)=>r.assign[i]>=0&&it.sp==s).length,cap=open*S.cap[s],pc=cap?Math.round(100*used/cap):0;
+  h+=`<div class="meter"><span>${s}</span><span class="mb"><i style="width:${pc}%"></i></span><span>${used} of ${cap}</span></div>`});
+ h+='<p class="note">Each space has one slot per open block (times its “at once” limit).</p></div>';
+ if(left.length){h+='<div style="margin-top:14px"><strong>Not scheduled</strong><ul class="warn">'+left.map(it=>`<li>${esc(it.c.title)}: ${it.feas.length?'every allowed block is full or breaks a rule (space, sound, instructor or daily limit)':'no open block matches its days and times'}.</li>`).join('')+'</ul></div>'}
+ h+='<div class="bar" id="tools"><button class="btn" id="csv">Download CSV</button><button class="btn" onclick="window.print()">Print</button></div>';
+ out.innerHTML=h;
+ $('csv').onclick=()=>{const rows=[['Day','Time','Space','Class','Type','Instructor']];
+  for(let b=0;b<21;b++)at[b].forEach(it=>rows.push([DAYS[b/3|0],PT[b%3],it.sp,it.c.title,TYPES[it.c.type].n,it.c.inst]));
+  const txt=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='ely-week-schedule.csv';a.click()}}
+renderClasses();renderSettings();if(S.classes.length)run();
+</script>
+</body>
+</html>
